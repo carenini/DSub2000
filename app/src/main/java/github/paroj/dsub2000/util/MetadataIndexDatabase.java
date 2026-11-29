@@ -177,7 +177,10 @@ public class MetadataIndexDatabase extends SQLiteOpenHelper {
 	}
 
 	private static void rebuildDirectories(RebuildState state, Set<String> seenArtists) {
-		Set<String> visited = new HashSet<String>(seenArtists);
+		// visited must start EMPTY: rebuildDirectory marks each id with visited.add,
+		// and pre-seeding it with the top-level ids would make every one of them
+		// bail on the add() == false check before reading any file.
+		Set<String> visited = new HashSet<String>();
 		for (String dirId : seenArtists) {
 			rebuildDirectory(state, dirId, visited, 0);
 		}

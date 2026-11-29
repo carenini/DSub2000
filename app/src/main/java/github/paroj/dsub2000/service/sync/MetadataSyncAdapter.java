@@ -60,9 +60,8 @@ public class MetadataSyncAdapter extends SubsonicSyncAdapter {
 
 	@Override
 	public void onExecuteSync(Context context, int instance) throws NetworkNotValidException {
+		String musicFolderId = Util.getSelectedMusicFolderId(context, instance);
 		try {
-			String musicFolderId = Util.getSelectedMusicFolderId(context, instance);
-
 			// One forced refresh of the top level; CachedMusicService persists it.
 			Indexes indexes = musicService.getIndexes(musicFolderId, true, context, null);
 
@@ -77,12 +76,16 @@ public class MetadataSyncAdapter extends SubsonicSyncAdapter {
 					walkArtist(context, instance, artist, visited);
 				}
 			}
-
-			// Rebuild the offline search index from whatever the walk completed.
-			MetadataIndexDatabase.rebuild(context, instance, tagBrowsing, musicFolderId);
+		} catch (NetworkNotValidException e) {
+			Log.w(TAG, "Metadata sync interrupted: " + e.getMessage());
 		} catch (Exception e) {
 			Log.e(TAG, "Failed to sync library metadata for " + Util.getServerName(context, instance), e);
 		}
+
+		// Rebuild the offline search index even when the walk was interrupted:
+		// it is a purely local operation over the .ser files written so far,
+		// and interrupted walks resume on the next sync.
+		MetadataIndexDatabase.rebuild(context, instance, tagBrowsing, musicFolderId);
 	}
 
 	private void walkArtist(Context context, int instance, Artist artist, Set<String> visited) throws Exception, NetworkNotValidException {
