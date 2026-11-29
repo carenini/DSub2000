@@ -163,15 +163,34 @@ public class CachedMusicService implements MusicService {
 
         if (result == null) {
 			String name = Util.isTagBrowsing(context, musicService.getInstance(context)) ? "artists" : "indexes";
-			name = getCacheName(context, name, musicFolderId);
+			final String cacheName = getCacheName(context, name, musicFolderId);
 			if(!refresh) {
-				result = FileUtil.deserialize(context, name, Indexes.class);
+				result = FileUtil.deserialize(context, cacheName, Indexes.class);
 			}
 
         	if(result == null) {
             	result = musicService.getIndexes(musicFolderId, refresh, context, progressListener);
-            	FileUtil.serialize(context, result, name);
-        	}
+            	FileUtil.serialize(context, result, cacheName);
+			} else if(!refresh) {
+				// Serve the cached copy immediately and refresh it in the background so
+				// browsing stays fast and works offline (ADR 0001).
+				new SilentBackgroundTask<Void>(context) {
+					@Override
+					protected Void doInBackground() throws Throwable {
+						Indexes refreshed = musicService.getIndexes(musicFolderId, true, context, null);
+						FileUtil.serialize(context, refreshed, cacheName);
+						if(Util.equals(musicFolderId, CachedMusicService.this.musicFolderId)) {
+							cachedIndexes.set(refreshed);
+						}
+						return null;
+					}
+
+					@Override
+					public void error(Throwable error) {
+						Log.e(TAG, "Failed to refresh indexes", error);
+					}
+				}.execute();
+			}
 
 			if(Util.equals(musicFolderId, this.musicFolderId)) {
 				cachedIndexes.set(result);
@@ -544,6 +563,27 @@ public class CachedMusicService implements MusicService {
 
 	@Override
 	public MusicDirectory getAlbumList(String type, int size, int offset, boolean refresh, Context context, ProgressListener progressListener) throws Exception {
+		if(!refresh && offset == 0) {
+			MusicDirectory cached = FileUtil.deserialize(context, getCacheName(context, type, Integer.toString(offset)), MusicDirectory.class);
+			if(cached != null) {
+				// Serve the cached list immediately and refresh it in the background so
+				// browsing stays fast and works offline (ADR 0001).
+				new SilentBackgroundTask<Void>(context) {
+					@Override
+					protected Void doInBackground() throws Throwable {
+						getAlbumList(type, size, offset, true, context, null);
+						return null;
+					}
+
+					@Override
+					public void error(Throwable error) {
+						Log.e(TAG, "Failed to refresh album list", error);
+					}
+				}.execute();
+				return cached;
+			}
+		}
+
 		try {
 			MusicDirectory dir = musicService.getAlbumList(type, size, offset, refresh, context, progressListener);
 
@@ -1296,6 +1336,16 @@ public class CachedMusicService implements MusicService {
   		String s = musicService.getRestUrl(context, null, false);
   		return name + "-" + s.hashCode() + ".ser";
   	}
+
+	/**
+	 * Cache file name for a serialized metadata object, computable without a
+	 * service instance (used by the metadata sync adapter and search index).
+	 * Must stay byte-identical to the instance versions above.
+	 */
+	public static String getCacheName(Context context, int instance, String name, String id) {
+		String s = Util.getRestUrl(context, null, instance, false) + id;
+		return name + "-" + s.hashCode() + ".ser";
+	}
 
 	private void deleteRemovedEntries(Context context, MusicDirectory dir, MusicDirectory cached) {
 		if(cached != null) {

@@ -52,5 +52,11 @@
 			android:summary="@string/settings.sync_library_summary"
 			android:key="syncLibrary"
 			android:defaultValue="false"/>
+
+		<github.paroj.dsub2000.view.MaterialSwitchPreference
+			android:title="@string/settings.sync_metadata"
+			android:summary="@string/settings.sync_metadata_summary"
+			android:key="syncMetadata"
+			android:defaultValue="true"/>
 	</PreferenceCategory>
 </PreferenceScreen>

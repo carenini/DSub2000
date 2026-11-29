@@ -18,6 +18,7 @@ android {
 		resValue 'string', 'provider.starred', applicationId + ".starred.provider"
 		resValue 'string', 'provider.recently_added', applicationId + ".mostrecent.provider"
 		resValue 'string', 'provider.library', applicationId + ".library.provider"
+		resValue 'string', 'provider.metadata', applicationId + ".metadata.provider"
 		signingConfig signingConfigs.debug
 		testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 	}

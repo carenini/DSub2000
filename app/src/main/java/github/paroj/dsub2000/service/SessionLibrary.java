@@ -30,6 +30,7 @@ import github.paroj.dsub2000.domain.PodcastEpisode;
 import github.paroj.dsub2000.domain.SearchCritera;
 import github.paroj.dsub2000.domain.SearchResult;
 import github.paroj.dsub2000.util.Constants;
+import github.paroj.dsub2000.util.MetadataIndexDatabase;
 import github.paroj.dsub2000.util.Util;
 
 /** Shared catalogue for Media3 browsers and the legacy Android Auto component. */
@@ -107,11 +108,23 @@ public final class SessionLibrary {
                     }
                 }
                 MusicService music = MusicServiceFactory.getMusicService(service);
-                SearchResult found = music.search(new SearchCritera(query, 10, 10, 50), service, null);
+
+                // Offline-first: use the prefetched local search index when it holds
+                // data for the active server; fall back to a server-side search when
+                // the index is empty/missing and the network is usable (ADR 0001).
+                SearchResult found = MetadataIndexDatabase.search(service, query);
+                boolean localMiss = found == null || (!found.hasArtists() && !found.hasAlbums() && !found.hasSongs());
+                if (localMiss && !Util.isOffline(service)) {
+                    found = music.search(new SearchCritera(query, 10, 10, 50), service, null);
+                }
+
                 List<MediaItem> results = new ArrayList<>();
                 if (found.hasArtists()) {
+                    // Tag browsing routes artist ids through getArtist; folder browsing
+                    // ids are music directories and must route through getMusicDirectory.
+                    String artistPrefix = Util.isTagBrowsing(service) ? "art-" : "mdc-";
                     for (Artist artist : found.getArtists()) {
-                        results.add(folder("art-" + artist.getId(), artist.getName(), null));
+                        results.add(folder(artistPrefix + artist.getId(), artist.getName(), null));
                     }
                 }
                 if (found.hasAlbums()) {
@@ -208,7 +221,7 @@ public final class SessionLibrary {
                 case R.string.main_albums_frequent: type = "frequent"; break;
                 default: throw new IllegalArgumentException("Unknown album list");
             }
-            for (Entry album : music.getAlbumList(type, 20, 0, true, service, null).getChildren(true, false)) {
+            for (Entry album : music.getAlbumList(type, 20, 0, false, service, null).getChildren(true, false)) {
                 result.add(folder("md-" + album.getId(), album.getAlbumDisplay(), album.getArtist()));
             }
         } else if ("library".equals(id) && !Util.isTagBrowsing(service)) {
@@ -217,7 +230,7 @@ public final class SessionLibrary {
             }
         } else if ("library".equals(id) || id.startsWith("mf-")) {
             boolean artists = "library".equals(id);
-            Indexes indexes = music.getIndexes(artists ? null : id.substring(3), true, service, null);
+            Indexes indexes = music.getIndexes(artists ? null : id.substring(3), false, service, null);
             for (Artist artist : indexes.getArtists()) {
                 result.add(folder((artists ? "art-" : "mdc-") + artist.getId(), artist.getName(), null));
             }

@@ -102,6 +102,7 @@ public class SettingsFragment extends PreferenceCompatFragment implements Shared
 	private MaterialSwitchPreference syncStarred;
 	private MaterialSwitchPreference syncMostRecent;
 	private MaterialSwitchPreference syncLibrary;
+	private MaterialSwitchPreference syncMetadata;
 	private MaterialSwitchPreference replayGain;
 	private ListPreference replayGainType;
 	private Preference replayGainBump;
@@ -293,6 +294,7 @@ public class SettingsFragment extends PreferenceCompatFragment implements Shared
 		syncStarred = (MaterialSwitchPreference) this.findPreference(Constants.PREFERENCES_KEY_SYNC_STARRED);
 		syncMostRecent = (MaterialSwitchPreference) this.findPreference(Constants.PREFERENCES_KEY_SYNC_MOST_RECENT);
 		syncLibrary = (MaterialSwitchPreference) this.findPreference(Constants.PREFERENCES_KEY_SYNC_LIBRARY);
+		syncMetadata = (MaterialSwitchPreference) this.findPreference(Constants.PREFERENCES_KEY_SYNC_METADATA);
 		replayGain = (MaterialSwitchPreference) this.findPreference(Constants.PREFERENCES_KEY_REPLAY_GAIN);
 		replayGainType = (ListPreference) this.findPreference(Constants.PREFERENCES_KEY_REPLAY_GAIN_TYPE);
 		replayGainBump = this.findPreference(Constants.PREFERENCES_KEY_REPLAY_GAIN_BUMP);
@@ -495,6 +497,7 @@ public class SettingsFragment extends PreferenceCompatFragment implements Shared
 					syncStarred.setEnabled(true);
 					syncMostRecent.setEnabled(true);
 					syncLibrary.setEnabled(true);
+					syncMetadata.setEnabled(true);
 				}
 			} else {
 				if(syncInterval.isEnabled()) {
@@ -504,6 +507,7 @@ public class SettingsFragment extends PreferenceCompatFragment implements Shared
 					syncStarred.setEnabled(false);
 					syncMostRecent.setEnabled(false);
 					syncLibrary.setEnabled(false);
+					syncMetadata.setEnabled(false);
 				}
 			}
 		}

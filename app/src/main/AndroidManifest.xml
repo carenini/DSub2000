@@ -178,15 +178,26 @@
 					   android:resource="@xml/mostrecent_syncadapter" />
 		</service>
 		<service android:name="github.paroj.dsub2000.service.sync.LibrarySyncService"
-			     android:foregroundServiceType="dataSync|mediaPlayback"
-				 android:exported="true"
-				 android:process=":sync">
+				     android:foregroundServiceType="dataSync|mediaPlayback"
+					 android:exported="true"
+					 android:process=":sync">
 
 			<intent-filter>
 				<action android:name="android.content.SyncAdapter"/>
 			</intent-filter>
 			<meta-data android:name="android.content.SyncAdapter"
 					   android:resource="@xml/library_syncadapter" />
+		</service>
+		<service android:name="github.paroj.dsub2000.service.sync.MetadataSyncService"
+				     android:foregroundServiceType="dataSync|mediaPlayback"
+					 android:exported="true"
+					 android:process=":sync">
+
+			<intent-filter>
+				<action android:name="android.content.SyncAdapter"/>
+			</intent-filter>
+			<meta-data android:name="android.content.SyncAdapter"
+					   android:resource="@xml/metadata_syncadapter" />
 		</service>
 
 
