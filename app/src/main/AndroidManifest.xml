@@ -298,6 +298,11 @@
 				  android:label="@string/settings.sync_library"
 				  android:exported="false"
 				  android:syncable="true"/>
+		<provider android:name="github.paroj.dsub2000.provider.MetadataStubProvider"
+				  android:authorities="@string/provider.metadata"
+				  android:label="@string/settings.sync_metadata"
+				  android:exported="false"
+				  android:syncable="true"/>
 
         <meta-data android:name="android.app.default_searchable"
                    android:value="github.paroj.dsub2000.activity.QueryReceiverActivity"/>
