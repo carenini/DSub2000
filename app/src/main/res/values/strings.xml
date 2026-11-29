@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="common.appname">DSub2000</string>
+    <string name="common.appname">DSub2000 Custom</string>
 	<string name="attribution_audio_playback">Audio playback</string>
     <string name="common.ok">OK</string>
     <string name="common.save">Save</string>
